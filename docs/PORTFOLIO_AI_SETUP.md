@@ -22,9 +22,9 @@ Set these Edge Function secrets in the selected Supabase project:
 | Secret | Required | Default / purpose |
 | --- | --- | --- |
 | `AI_API_KEY` | Yes | API key from your chosen OpenAI-compatible provider |
-| `AI_BASE_URL` | No | Defaults to `https://api.openai.com/v1`; change for a compatible provider |
-| `AI_MODEL` | No | Defaults to `gpt-4o-mini`; set the model supported by your provider |
-| `PORTFOLIO_ALLOWED_ORIGINS` | Recommended | Comma-separated exact production and preview origins, e.g. `https://your-domain.vercel.app,https://your-domain.com` |
+| `AI_BASE_URL` | No | Defaults to `https://generativelanguage.googleapis.com/v1beta/openai` |
+| `AI_MODEL` | No | Defaults to `gemini-3.5-flash-lite` |
+| `PORTFOLIO_ALLOWED_ORIGINS` | Recommended | Comma-separated exact production and preview origins, e.g. `https://benjamin-gillespie-portfolio.vercel.app` |
 
 Add these under Supabase Dashboard → Edge Functions → Secrets. Do not commit real keys, paste them into frontend environment variables, or add them to GitHub.
 
@@ -36,7 +36,7 @@ After authenticating the Supabase CLI and linking the selected project:
 supabase link --project-ref YOUR_PORTFOLIO_PROJECT_REF
 read -s AI_API_KEY
 export AI_API_KEY
-supabase secrets set AI_API_KEY="$AI_API_KEY" AI_BASE_URL="https://api.openai.com/v1" AI_MODEL="gpt-4o-mini" PORTFOLIO_ALLOWED_ORIGINS="https://your-domain.vercel.app"
+supabase secrets set AI_API_KEY="$AI_API_KEY" AI_BASE_URL="https://api.openai.com/v1" AI_MODEL="gpt-4o-mini" PORTFOLIO_ALLOWED_ORIGINS="https://benjamin-gillespie-portfolio.vercel.app"
 unset AI_API_KEY
 supabase functions deploy portfolio-assistant
 ```
@@ -51,3 +51,8 @@ If you use a provider other than OpenAI, confirm that it supports the OpenAI Cha
 - The assistant is grounded in the public profile and project information included in its system context. It is instructed not to invent credentials or experience.
 - Configure `PORTFOLIO_ALLOWED_ORIGINS` to the exact deployed site origins before enabling public traffic. CORS is a browser control, not a substitute for abuse protection; add provider-side usage limits and monitoring before promoting the assistant widely.
 - Until the Supabase project is configured, the Edge Function is deployed and `AI_API_KEY` is set, the widget will show an unavailable message.
+
+
+## Gemini configuration
+
+The default provider is Google's OpenAI-compatible Gemini endpoint. Set `AI_API_KEY` to a Gemini API key from Google AI Studio. `AI_BASE_URL` and `AI_MODEL` are optional because the function defaults to `https://generativelanguage.googleapis.com/v1beta/openai` and `gemini-3.5-flash-lite`. Keep the key only in Supabase Edge Function secrets.
