@@ -2,3 +2,6 @@ project_id = "drxbzrvzhubzffewupqs"
 
 [functions.notify-testimonial]
 verify_jwt = false
+
+[functions.portfolio-assistant]
+verify_jwt = true
