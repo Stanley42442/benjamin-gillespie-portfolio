@@ -1,7 +1,7 @@
 project_id = "dzqxlmvelmhexbtsogyn"
 
 [functions.notify-testimonial]
-verify_jwt = false
+verify_jwt = true
 
 [functions.portfolio-assistant]
 verify_jwt = true
