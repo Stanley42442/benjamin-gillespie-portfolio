@@ -1,9 +1,9 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 
 const API_KEY = Deno.env.get("AI_API_KEY");
-const BASE_URL = (Deno.env.get("AI_BASE_URL") || "https://api.openai.com/v1").replace(/\/$/, "");
-const MODEL = Deno.env.get("AI_MODEL") || "gpt-4o-mini";
-const allowedOrigins = (Deno.env.get("PORTFOLIO_ALLOWED_ORIGINS") || "").split(",").map((v) => v.trim()).filter(Boolean);
+const BASE_URL = (Deno.env.get("AI_BASE_URL") || "https://generativelanguage.googleapis.com/v1beta/openai").replace(/\/$/, "");
+const MODEL = Deno.env.get("AI_MODEL") || "gemini-3.5-flash-lite";
+const allowedOrigins = (Deno.env.get("PORTFOLIO_ALLOWED_ORIGINS") || "https://benjamin-gillespie-portfolio.vercel.app").split(",").map((v) => v.trim()).filter(Boolean);
 
 const corsFor = (origin: string | null) => {
   const permitted = allowedOrigins.length === 0 || (origin !== null && allowedOrigins.includes(origin));
