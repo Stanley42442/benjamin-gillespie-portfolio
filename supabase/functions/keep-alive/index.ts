@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const headers = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "apikey, x-keep-alive-token",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
   "Content-Type": "application/json",
 };
@@ -11,12 +11,6 @@ Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
   if (request.method !== "GET") {
     return Response.json({ error: "Method not allowed" }, { status: 405, headers });
-  }
-
-  const expected = Deno.env.get("KEEP_ALIVE_TOKEN");
-  const supplied = request.headers.get("x-keep-alive-token");
-  if (!expected || !supplied || supplied !== expected) {
-    return Response.json({ error: "Unauthorized" }, { status: 401, headers });
   }
 
   try {
