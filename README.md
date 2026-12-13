@@ -1,73 +1,50 @@
-# Welcome to your Lovable project
+# Benjamin Gillespie — Personal Portfolio
 
-## Project info
+A responsive personal portfolio showcasing Benjamin Gillespie's work across software development, backend engineering, AI integrations, automation and cybersecurity.
 
-**URL**: https://lovable.dev/projects/dc8c56e2-f313-40db-9f6c-4f4507c5c80c
+## Built with
 
-## How can I edit this code?
+- React + TypeScript
+- Vite
+- Tailwind CSS and custom responsive styles
+- Supabase for the hosted backend and portfolio AI endpoint
+- Vercel for frontend hosting
 
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/dc8c56e2-f313-40db-9f6c-4f4507c5c80c) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+## Local development
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+npm ci
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Build and type-check:
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```sh
+npm run build
+npx tsc --noEmit -p tsconfig.app.json
+```
 
-**Use GitHub Codespaces**
+## Environment
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+The frontend expects the Supabase project URL and publishable/anon key:
 
-## What technologies are used for this project?
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
 
-This project is built with:
+These are public client configuration values; never put a service-role key or model-provider key in a `VITE_*` variable.
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## AI portfolio assistant
 
-## How can I deploy this project?
+The floating assistant uses the Supabase Edge Function `portfolio-assistant`. Configure the provider key and deploy the function using [the AI setup guide](docs/PORTFOLIO_AI_SETUP.md). The provider key must remain in Supabase Edge Function secrets.
 
-Simply open [Lovable](https://lovable.dev/projects/dc8c56e2-f313-40db-9f6c-4f4507c5c80c) and click on Share -> Publish.
+## Deployment
 
-## Can I connect a custom domain to my Lovable project?
+Import this repository into Vercel using the Vite preset, configure the two frontend Supabase environment variables, and deploy. See [the deployment guide](docs/DEPLOYMENT_GUIDE.md).
 
-Yes, you can!
+## Project structure
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+- `src/pages/Index.tsx` — portfolio homepage
+- `src/pages/Portfolio.css` — responsive portfolio design
+- `src/components/PortfolioAssistant.tsx` — visitor-facing AI chat widget
+- `supabase/functions/portfolio-assistant/` — server-side AI provider integration
+- `docs/` — deployment and configuration guides
