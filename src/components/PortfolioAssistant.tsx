@@ -26,7 +26,11 @@ const PortfolioAssistant = () => {
   const sendMessage = async (event?: FormEvent, prompt?: string) => {
     event?.preventDefault();
     const question = (prompt ?? input).trim();
-    if (!question || busy) return;\n    if (!isSupabaseConfigured) {\n      setError("The AI assistant is not connected yet. The site owner needs to configure the Supabase project.");\n      return;\n    }
+    if (!question || busy) return;
+    if (!isSupabaseConfigured) {
+      setError("The AI assistant is not connected yet. The site owner needs to configure the Supabase project.");
+      return;
+    }
     const nextMessages: Message[] = [...messages, { role: "user", content: question }];
     setMessages(nextMessages);
     setInput("");
