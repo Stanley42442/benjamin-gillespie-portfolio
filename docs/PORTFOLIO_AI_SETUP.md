@@ -2,9 +2,22 @@
 
 The portfolio chat widget calls the Supabase Edge Function `portfolio-assistant`. The model API key is read **only by the Edge Function**; it is never placed in frontend code or a `VITE_*` variable.
 
-## Configure the provider
+## 1. Connect the correct Supabase project
 
-Set these Edge Function secrets in the Supabase project connected to this site:
+The repository currently does not have a verified Supabase project connection available through the connected account. Before deployment, choose the Supabase project that should own the portfolio backend and link this repository to that project. Do not reuse another product's database just because it is available.
+
+Add these public client settings to the Vercel project for Preview and Production:
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_SUPABASE_URL` | URL of the Supabase project selected for this portfolio |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | That project's publishable/anon key |
+
+These values are intended for browser use. Never use a service-role key here. The portfolio's public content renders without them, but the AI assistant and retained admin/auth routes remain unavailable until the backend is configured.
+
+## 2. Configure the model provider
+
+Set these Edge Function secrets in the selected Supabase project:
 
 | Secret | Required | Default / purpose |
 | --- | --- | --- |
@@ -13,23 +26,28 @@ Set these Edge Function secrets in the Supabase project connected to this site:
 | `AI_MODEL` | No | Defaults to `gpt-4o-mini`; set the model supported by your provider |
 | `PORTFOLIO_ALLOWED_ORIGINS` | Recommended | Comma-separated exact production and preview origins, e.g. `https://your-domain.vercel.app,https://your-domain.com` |
 
-Do not commit real keys, paste them into frontend environment variables, or add them to GitHub.
+Add these under Supabase Dashboard → Edge Functions → Secrets. Do not commit real keys, paste them into frontend environment variables, or add them to GitHub.
 
-## Deploy the function
+## 3. Deploy the function
 
-From a trusted environment with the Supabase CLI authenticated and linked to the correct project:
+After authenticating the Supabase CLI and linking the selected project:
 
 ```sh
-supabase secrets set AI_API_KEY=your_key_here AI_BASE_URL=https://api.openai.com/v1 AI_MODEL=gpt-4o-mini PORTFOLIO_ALLOWED_ORIGINS=https://your-domain.vercel.app
+supabase link --project-ref YOUR_PORTFOLIO_PROJECT_REF
+read -s AI_API_KEY
+export AI_API_KEY
+supabase secrets set AI_API_KEY="$AI_API_KEY" AI_BASE_URL="https://api.openai.com/v1" AI_MODEL="gpt-4o-mini" PORTFOLIO_ALLOWED_ORIGINS="https://your-domain.vercel.app"
+unset AI_API_KEY
 supabase functions deploy portfolio-assistant
 ```
 
-If you use a provider other than OpenAI, confirm that it supports the OpenAI Chat Completions request format and set `AI_BASE_URL` and `AI_MODEL` accordingly.
+If you use a provider other than OpenAI, confirm that it supports the OpenAI Chat Completions request format and set `AI_BASE_URL` and `AI_MODEL` accordingly. The CLI command above reads the key without echoing it and avoids putting the literal key in shell history.
 
 ## Behaviour and security
 
-- The browser invokes the Supabase function with the project's public/anon client; the provider key stays server-side.
+- The browser invokes the Supabase function using the project's public/anon client; the provider key stays server-side.
+- JWT verification is explicitly enabled for the function.
 - The function accepts only POST requests and validates message roles, message count and message length.
 - The assistant is grounded in the public profile and project information included in its system context. It is instructed not to invent credentials or experience.
 - Configure `PORTFOLIO_ALLOWED_ORIGINS` to the exact deployed site origins before enabling public traffic. CORS is a browser control, not a substitute for abuse protection; add provider-side usage limits and monitoring before promoting the assistant widely.
-- Until `AI_API_KEY` is configured and the function is deployed, the widget will show a setup/unavailable message.
+- Until the Supabase project is configured, the Edge Function is deployed and `AI_API_KEY` is set, the widget will show an unavailable message.
