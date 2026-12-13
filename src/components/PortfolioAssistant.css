@@ -37,9 +37,9 @@
 @keyframes assistant-pulse{to{opacity:.25;transform:translateY(-3px)}}
 .assistant-error{font-size:11px;color:#a33b36;margin:0;padding:9px 11px;background:#fbefed;border:1px solid #efd1cc;border-radius:3px}
 .assistant-form{display:flex;gap:8px;padding:12px;border-top:1px solid #deded7;background:#fff}
-.assistant-form input{min-width:0;flex:1;background:#f7f7f4;border:1px solid #d5d8d1;border-radius:3px;padding:12px;color:#202522;font:12px Arial,Helvetica,sans-serif;outline:none}
-.assistant-form input::placeholder{color:#858a82}
-.assistant-form input:focus{border-color:#315d4c;box-shadow:0 0 0 2px rgba(49,93,76,.12)}
+.assistant-form textarea{min-width:0;flex:1;min-height:44px;max-height:120px;resize:vertical;background:#f7f7f4;border:1px solid #d5d8d1;border-radius:3px;padding:12px;color:#202522;font:12px/1.5 Arial,Helvetica,sans-serif;outline:none}
+.assistant-form textarea::placeholder{color:#858a82}
+.assistant-form textarea:focus{border-color:#315d4c;box-shadow:0 0 0 2px rgba(49,93,76,.12)}
 .assistant-form button{width:40px;min-width:40px;border:1px solid #315d4c;border-radius:3px;background:#315d4c;color:#fff;display:grid;place-items:center;cursor:pointer}
 .assistant-form button:hover:not(:disabled){background:#254a3b}
 .assistant-form button:disabled{opacity:.45;cursor:not-allowed}
