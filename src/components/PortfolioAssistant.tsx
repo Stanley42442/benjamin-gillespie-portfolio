@@ -19,7 +19,11 @@ const PortfolioAssistant = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const edgeFunctions = supabase.functions as unknown as {\n    invoke: (name: string, options: { body: { messages: Message[] } }) => Promise<{ data: { reply?: string } | null; error: Error | null }>;\n  };\n\n  const sendMessage = async (event?: FormEvent, prompt?: string) => {
+  const edgeFunctions = supabase.functions as unknown as {
+    invoke: (name: string, options: { body: { messages: Message[] } }) => Promise<{ data: { reply?: string } | null; error: Error | null }>;
+  };
+
+  const sendMessage = async (event?: FormEvent, prompt?: string) => {
     event?.preventDefault();
     const question = (prompt ?? input).trim();
     if (!question || busy) return;
