@@ -19,13 +19,12 @@ jobs:
         id: primary
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-          KEEP_ALIVE_TOKEN: ${{ secrets.KEEP_ALIVE_TOKEN }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           HTTP=$(curl -s -o /tmp/supabase-primary.txt -w "%{http_code}" \
             --max-time 30 \
-            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
-            -H "x-keep-alive-token: $KEEP_ALIVE_TOKEN" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
             "$SUPABASE_URL/functions/v1/keep-alive") || true
           echo "Primary Edge Function -> HTTP $HTTP"
           cat /tmp/supabase-primary.txt 2>/dev/null || true
@@ -36,12 +35,13 @@ jobs:
         id: fallback
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           echo "::warning::Primary check failed; trying REST fallback."
           HTTP=$(curl -s -o /tmp/supabase-fallback.txt -w "%{http_code}" \
             --max-time 30 \
-            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
             "$SUPABASE_URL/rest/v1/keep_alive_log?select=id&limit=1") || true
           echo "REST fallback -> HTTP $HTTP"
           cat /tmp/supabase-fallback.txt 2>/dev/null || true
@@ -52,8 +52,7 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-          KEEP_ALIVE_TOKEN: ${{ secrets.KEEP_ALIVE_TOKEN }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           PROJECT_REF="dzqxlmvelmhexbtsogyn"
           echo "::warning::Both checks failed. Attempting Management API restore."
@@ -71,8 +70,8 @@ jobs:
             sleep 20
             RECHECK=$(curl -s -o /tmp/recheck.txt -w "%{http_code}" \
               --max-time 30 \
-              -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
-              -H "x-keep-alive-token: $KEEP_ALIVE_TOKEN" \
+              -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+              -H "apikey: $SUPABASE_ANON_KEY" \
               "$SUPABASE_URL/functions/v1/keep-alive") || true
             echo "Recovery check $i -> HTTP $RECHECK"
             cat /tmp/recheck.txt 2>/dev/null || true
