@@ -9,7 +9,7 @@ const projects = [
   { name: "TaxForge NG", type: "Fintech · Tax technology", description: "A Nigerian tax-focused product with a modern web experience, backend services and payment workflow integrations.", tags: ["React", "Supabase", "Payments"], href: "https://github.com/Stanley42442/taxforgeng" },
   { name: "Phoenix Bot", type: "Automation · Trading systems", description: "A modular bot project with attention to authentication, order safety and reliable recovery behaviour.", tags: ["Python", "Automation", "Socket.IO"], href: "https://github.com/Stanley42442/Phoenix-Bot" },
   { name: "Forex Strategy Lab", type: "Quantitative research", description: "A research environment for testing trading strategies with a focus on honest evaluation and hold-out metrics.", tags: ["Python", "Backtesting", "Data analysis"], href: "https://github.com/Stanley42442/Forex-Strategy-Lab" },
-  { name: "POS Platform", type: "Business software", description: "Point-of-sale application work spanning backend services, dashboard experience and access-control considerations.", tags: ["Backend", "React", "Access control"], href: "https://github.com/Stanley42442/joes-pos" },
+  { name: "POS Platform", type: "Client project · Business software", description: "Client work on a point-of-sale platform, spanning backend services, dashboard experience and access-control considerations.", tags: ["Backend", "React", "Access control"] },
 ];
 const capabilities = [
   { icon: Code2, title: "Full-stack development", text: "Building complete product experiences, from responsive interfaces to dependable APIs." },
@@ -58,9 +58,9 @@ const Index = () => {
         </section>
         <section className="section work-section" id="work">
           <div className="section-heading"><div><h2>Projects with a <span className="accent-text">purpose.</span></h2></div><p>A selection of products and experiments I've worked on — each one a chance to solve a different kind of problem.</p></div>
-          <div className="project-grid">{projects.map((project, index) => <a className="project-card" href={project.href} target="_blank" rel="noreferrer" key={project.name}>
-            <div className="project-top"><span className="project-number">0{index + 1} / 06</span><span className="project-arrow"><ArrowUpRight size={18} /></span></div><div className="project-type">{project.type}</div><h3>{project.name}</h3><p>{project.description}</p><div className="tag-list">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div><div className="project-link">View project <ArrowRight size={14} /></div>
-          </a>)}</div>
+          <div className="project-grid">{projects.map((project, index) => <article className="project-card" key={project.name}>
+            <div className="project-top"><span className="project-number">0{index + 1} / 06</span><span className="project-arrow">{project.href ? <ArrowUpRight size={18} /> : null}</span></div><div className="project-type">{project.type}</div><h3>{project.name}</h3><p>{project.description}</p><div className="tag-list">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>{project.href ? <a className="project-link" href={project.href} target="_blank" rel="noreferrer">View project <ArrowRight size={14} /></a> : <div className="project-link">Client project</div>}
+          </article>)}</div>
           <div className="work-more"><Github size={17} /><span>There is more work and experimentation on GitHub.</span><a href="https://github.com/Stanley42442" target="_blank" rel="noreferrer">Browse repositories <ArrowUpRight size={14} /></a></div>
         </section>
         <section className="section expertise-section" id="expertise">
