@@ -69,7 +69,6 @@ serve(async (req: Request) => {
       body: JSON.stringify({
         model: MODEL,
         messages: [{ role: "system", content: systemPrompt }, ...messages],
-        temperature: 0.4,
         max_tokens: 500,
       }),
     });
