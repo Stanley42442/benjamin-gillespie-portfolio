@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Bot, MessageCircle, Send, Sparkles, X } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
 import "./PortfolioAssistant.css";
 
 type Message = { role: "user" | "assistant"; content: string };
@@ -26,7 +26,7 @@ const PortfolioAssistant = () => {
   const sendMessage = async (event?: FormEvent, prompt?: string) => {
     event?.preventDefault();
     const question = (prompt ?? input).trim();
-    if (!question || busy) return;
+    if (!question || busy) return;\n    if (!isSupabaseConfigured) {\n      setError("The AI assistant is not connected yet. The site owner needs to configure the Supabase project.");\n      return;\n    }
     const nextMessages: Message[] = [...messages, { role: "user", content: question }];
     setMessages(nextMessages);
     setInput("");
