@@ -1,6 +1,7 @@
 import { FormEvent, useState } from "react";
 import { Bot, MessageCircle, Send, Sparkles, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import "./PortfolioAssistant.css";
 
 type Message = { role: "user" | "assistant"; content: string };
 
