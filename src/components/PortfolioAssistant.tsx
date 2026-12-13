@@ -161,7 +161,7 @@ const PortfolioAssistant = () => {
           {error && <p className="assistant-error" role="alert">{error}</p>}
         </div>
         <form className="assistant-form" onSubmit={sendMessage}>
-          <input value={input} onChange={event => setInput(event.target.value)} placeholder="Ask me anything..." aria-label="Your question" maxLength={1200} disabled={busy} />
+          <textarea value={input} onChange={event => setInput(event.target.value)} placeholder="Ask me anything..." aria-label="Your question" maxLength={1200} rows={2} enterKeyHint="enter" disabled={busy} />
           <button type="submit" aria-label="Send message" disabled={busy || !input.trim()}><Send size={16} /></button>
         </form>
         <div className="assistant-disclaimer">Answers are generated from the information on this site.</div>
