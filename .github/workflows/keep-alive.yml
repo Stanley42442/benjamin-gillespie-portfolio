@@ -1,0 +1,101 @@
+name: Keep Personal Portfolio Supabase Alive
+
+on:
+  schedule:
+    - cron: '37 8 * * *'
+    - cron: '14 19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keep-alive:
+    name: Ping and restore portfolio services
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Ping Supabase through the keep-alive Edge Function
+        id: primary
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          KEEP_ALIVE_TOKEN: ${{ secrets.KEEP_ALIVE_TOKEN }}
+        run: |
+          HTTP=$(curl -s -o /tmp/supabase-primary.txt -w "%{http_code}" \
+            --max-time 30 \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            -H "x-keep-alive-token: $KEEP_ALIVE_TOKEN" \
+            "$SUPABASE_URL/functions/v1/keep-alive") || true
+          echo "Primary Edge Function -> HTTP $HTTP"
+          cat /tmp/supabase-primary.txt 2>/dev/null || true
+          echo "http_code=$HTTP" >> "$GITHUB_OUTPUT"
+
+      - name: Fallback - read keep-alive row through REST
+        if: steps.primary.outputs.http_code != '200'
+        id: fallback
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          echo "::warning::Primary check failed; trying REST fallback."
+          HTTP=$(curl -s -o /tmp/supabase-fallback.txt -w "%{http_code}" \
+            --max-time 30 \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            "$SUPABASE_URL/rest/v1/keep_alive_log?select=id&limit=1") || true
+          echo "REST fallback -> HTTP $HTTP"
+          cat /tmp/supabase-fallback.txt 2>/dev/null || true
+          echo "http_code=$HTTP" >> "$GITHUB_OUTPUT"
+
+      - name: Last resort - restore a paused Supabase project
+        if: steps.primary.outputs.http_code != '200' && steps.fallback.outputs.http_code != '200'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          KEEP_ALIVE_TOKEN: ${{ secrets.KEEP_ALIVE_TOKEN }}
+        run: |
+          PROJECT_REF="dzqxlmvelmhexbtsogyn"
+          echo "::warning::Both checks failed. Attempting Management API restore."
+          RESTORE_HTTP=$(curl -s -o /tmp/restore.txt -w "%{http_code}" \
+            -X POST --max-time 30 \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            -H "Content-Type: application/json" \
+            "https://api.supabase.com/v1/projects/$PROJECT_REF/restore") || true
+          echo "Management API restore -> HTTP $RESTORE_HTTP"
+          cat /tmp/restore.txt 2>/dev/null || true
+
+          RESTORED=false
+          for i in $(seq 1 15); do
+            echo "Waiting 20 seconds before recovery check $i/15..."
+            sleep 20
+            RECHECK=$(curl -s -o /tmp/recheck.txt -w "%{http_code}" \
+              --max-time 30 \
+              -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+              -H "x-keep-alive-token: $KEEP_ALIVE_TOKEN" \
+              "$SUPABASE_URL/functions/v1/keep-alive") || true
+            echo "Recovery check $i -> HTTP $RECHECK"
+            cat /tmp/recheck.txt 2>/dev/null || true
+            if [ "$RECHECK" = "200" ]; then RESTORED=true; break; fi
+          done
+          if [ "$RESTORED" != "true" ]; then
+            echo "::error::Supabase did not recover within five minutes."
+            exit 1
+          fi
+          echo "Supabase restored and database activity confirmed."
+
+      - name: Ping the Vercel portfolio
+        env:
+          FRONTEND_URL: ${{ secrets.FRONTEND_URL }}
+        run: |
+          if [ -z "$FRONTEND_URL" ]; then
+            echo "::notice::FRONTEND_URL is not configured; skipping."
+            exit 0
+          fi
+          HTTP=$(curl -sS -L --max-time 30 --retry 3 --retry-delay 5 \
+            -o /dev/null -w "%{http_code}" "$FRONTEND_URL") || true
+          echo "Vercel portfolio -> HTTP $HTTP"
+          if [ "$HTTP" != "200" ]; then echo "::warning::Vercel returned HTTP $HTTP"; fi
+
+      - name: Report completion
+        run: echo "Portfolio keep-alive completed at $(date -u '+%Y-%m-%d %H:%M UTC')"
