@@ -1,4 +1,5 @@
-import { FormEvent, useState } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
 import { Bot, MessageCircle, Send, Sparkles, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import "./PortfolioAssistant.css";
@@ -18,7 +19,7 @@ const PortfolioAssistant = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const sendMessage = async (event?: FormEvent, prompt?: string) => {
+  const edgeFunctions = supabase.functions as unknown as {\n    invoke: (name: string, options: { body: { messages: Message[] } }) => Promise<{ data: { reply?: string } | null; error: Error | null }>;\n  };\n\n  const sendMessage = async (event?: FormEvent, prompt?: string) => {
     event?.preventDefault();
     const question = (prompt ?? input).trim();
     if (!question || busy) return;
@@ -28,7 +29,7 @@ const PortfolioAssistant = () => {
     setError("");
     setBusy(true);
     try {
-      const { data, error: invokeError } = await supabase.functions.invoke("portfolio-assistant", {
+      const { data, error: invokeError } = await edgeFunctions.invoke("portfolio-assistant", {
         body: { messages: nextMessages.slice(-8) },
       });
       if (invokeError) throw invokeError;
